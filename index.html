@@ -1,261 +1,108 @@
 <!doctype html>
-<html lang="en">
+<html lang="la">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f6f3eb">
-<title>orbis — A short hour</title>
-<meta name="description" content="A clock with a 3,599-second tide. Two counter-rotating hands, plotted in a fixed frame.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fafaf8">
+<title>Orbis</title>
 <style>
-:root{--paper:#f6f3eb;--ink:#13353d;--sea:#205560;--line:#bcc5bb;--muted:#546866;--red:#b43b18;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Georgia,'Times New Roman',serif}
-a,button{color:inherit}
-button,input{font:inherit}
-button{padding:0;border:0;background:transparent;cursor:pointer}
-button:hover,a:hover{color:var(--red)}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:5px}
-a{text-underline-offset:4px;text-decoration-thickness:1px;text-decoration-color:#95a6a2}
-a:hover{text-decoration-color:currentColor}
-svg{display:block;overflow:visible}
-.wrap{width:min(1160px,90vw);margin:auto}
-header,footer,.row,nav,.pair,.tools,.brand{display:flex;align-items:center;justify-content:space-between}
-header{height:84px;border-bottom:1px solid var(--ink)}
-.brand{gap:12px;font-size:32px;letter-spacing:-1.7px;line-height:1}
-nav,footer,.ledger,.tools,.label,.axis,.caption{font:13px/1.45 var(--mono)}
-nav{gap:32px}
-nav svg{display:inline-block;vertical-align:-1px;margin-left:4px}
-main{display:grid;grid-template-columns:1.25fr 1fr;gap:6%;align-items:center;padding:clamp(32px,5vh,78px) 2%}
-figure{margin:0;position:relative}
-#dial{width:100%;max-height:74vh;aspect-ratio:1;display:block;margin:auto}
-.cross{stroke:#829997;stroke-width:1;fill:none}
-.grid{stroke:#c5cfc6;stroke-width:.8;fill:none}
-#plate{fill:none;stroke:#204f58;stroke-width:1.06;stroke-opacity:.8}
-#water{stroke:#357c87;stroke-dasharray:4 4;stroke-width:1}
-#arm1,#arm2{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
-#arm1{stroke:#123e4b}
-#arm2{stroke:var(--red)}
-#pin,#joint{stroke:var(--paper);stroke-width:2.3;fill:var(--ink)}
-#nib{stroke:var(--paper);stroke-width:2.3;fill:var(--red)}
-#bloom{opacity:0;transition:opacity .45s}
-#dial.found #bloom{opacity:1}
-#dial.found #pin{opacity:0}
-#dial.found #arm1{stroke-dasharray:0;stroke-dashoffset:0}
-#inscription{font-size:14px;letter-spacing:.04em;fill:var(--red);font-family:Georgia,'Malgun Gothic',serif}
-#hands[hidden]{display:none}
-.plate-no,.label{color:var(--muted);letter-spacing:.09em;font-size:11px;text-transform:uppercase}
-h1{font-weight:400;font-size:clamp(44px,5vw,73px);line-height:1.06;letter-spacing:-.055em;margin:12px 0 18px}
-.lead{max-width:34em;font:17px/1.5 Georgia,'Times New Roman',serif;margin:0 0 28px}
-.ledger{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0;gap:9px}
-.ledger .row{gap:9px;flex-wrap:wrap}
-.reading{font:clamp(24px,3.3vw,39px)/1.25 var(--mono);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.ledger>div:last-child{text-align:right}
-#level{color:var(--sea)}
-.tools{gap:10px;padding:18px 0}
-.pair{gap:7px}
-.tools button{height:38px;border:1px solid #94a7a2;border-radius:2px;min-width:42px;display:inline-flex;justify-content:center;align-items:center;gap:7px}
-.tools button:hover{border-color:var(--red)}
-button#play{color:var(--paper);background:var(--ink);border-color:var(--ink);width:87px}
-button#play:hover{background:var(--sea)}
-button#now{border:none;gap:8px;min-width:0;padding:0 3px}
-#now[aria-pressed=true]::before{content:"";background:var(--red);width:7px;height:7px;border-radius:50%}
-.rail{position:relative;margin-top:5px}
-#chart{height:118px;width:100%;overflow:hidden}
-.rail input{position:absolute;margin:0;inset:0;width:100%;height:100%;border:0;background:transparent;appearance:none;-webkit-appearance:none;cursor:ew-resize;touch-action:pan-y}
-.rail input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:transparent;width:2px;height:110px}
-.rail input::-moz-range-thumb{border:none;background:transparent;width:2px;height:110px}
-.rail input::-moz-range-track{background:transparent}
-.axis{font-size:11px;color:var(--muted);padding-top:5px}
-.caption{display:flex;gap:12px;margin-top:24px;align-items:center;font-size:12px;color:var(--muted)}
-.caption label{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
-.caption input{width:14px;height:14px;accent-color:var(--ink);margin:0}
-footer{padding:17px 0 27px;gap:20px;border-top:1px solid var(--ink);font-size:12px;color:var(--muted)}
-@media(max-width:850px){
- .wrap{width:min(91vw,620px)}
- header{height:66px}nav{gap:18px;font-size:12px}
- main{display:flex;flex-direction:column;align-items:stretch;gap:20px;padding:22px 0 26px}
- .brand{font-size:27px;gap:7px}.brand svg{width:25px}
- #dial{width:min(100%,55vh);max-height:none}
- h1{font-size:43px;margin:7px 0 10px}.lead{font-size:16px;margin-bottom:17px}
- .ledger{padding:12px 0}.reading{font-size:29px}
- .tools{padding:12px 0}.tools button{height:42px}.pair{gap:6px}
- #chart{height:96px}.caption{margin-top:19px}footer{font-size:11px}
-}
-@media(max-width:370px){nav{gap:11px}.brand{font-size:24px}.tools button{min-width:37px}button#play{width:74px}.reading{font-size:24px}.caption{font-size:11px}footer{flex-wrap:wrap;gap:8px}}
-@media(prefers-reduced-motion:reduce){#bloom{transition:none}}
+body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: #fafaf8 }
+svg { display: block; width: min(75vmin, 720px); width: min(81vw, 71svh, 720px); height: auto }
 </style>
 </head>
 <body>
-<div class="wrap">
-<header>
- <div class="brand"><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.35"><circle cx="16" cy="16" r="14"/><ellipse cx="16" cy="16" rx="6.2" ry="14" transform="rotate(37 16 16)"/><circle cx="24.4" cy="4.8" r="2.7" fill="#b43b18" stroke="none"/></svg>orbis</div>
- <nav><a href="https://github.com/bear-frog/orbis/blob/master/.github/3599.md">Notes</a><a href="https://github.com/bear-frog/orbis">Kernel<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10L10 2M3 2H10V9" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></a></nav>
-</header>
-<main>
- <figure>
-  <svg id="dial" viewBox="-280 -280 560 560" role="img" aria-labelledby="dialTitle dialInfo">
-   <title id="dialTitle">Two hands on one dial</title>
-   <desc id="dialInfo">A long hand turns once in 59 seconds. A shorter hand on its end turns backwards once in 61 seconds. The horizontal rule shows the tide.</desc>
-   <defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-256 -256 512 512" role="img" aria-labelledby="name description">
+  <title id="name">Orbis</title>
+  <desc id="description">Duae acus in contrarias partes vertuntur. Cum puncto rubro mare surgit et cadit.</desc>
+  <defs>
     <clipPath id="rim"><circle r="224"/></clipPath>
-    <path id="arc"/><g id="quadrant"></g>
-    <path id="register" d="M-6 0H6 M0 -6V6"/>
-   </defs>
-   <g class="cross"><use href="#register" x="-269" y="-269"/><use href="#register" x="269" y="-269"/><use href="#register" x="-269" y="269"/><use href="#register" x="269" y="269"/></g>
-   <g class="grid">
-    <circle r="224"/><circle r="168"/><circle r="112"/><circle r="52.864"/>
-    <path d="M-242 0H242M0 -242V242" stroke-dasharray="2 4"/>
-   </g>
-   <path id="ticks" class="cross"/>
-   <g fill="#4a6868" font-family="Consolas,monospace" font-size="13" text-anchor="middle">
-    <text y="-255">0</text><text x="261" y="4">30</text><text y="265">60</text><text x="-261" y="4">90</text>
-   </g>
-   <g clip-path="url(#rim)"><rect id="pool" x="-224" y="0" width="448" height="448" fill="#78aeb1" opacity=".15"/></g>
-   <g id="plate"><use href="#quadrant"/><use href="#quadrant" transform="rotate(90)"/><use href="#quadrant" transform="rotate(180)"/><use href="#quadrant" transform="rotate(270)"/></g>
-   <path id="water" d="M-244 0H244"/>
-   <g id="hands"><path id="arm1"/><path id="arm2"/><circle id="joint" r="5.5"/></g>
-   <circle id="pin" r="4.5"/>
-   <circle id="nib" r="6.5"/>
-   <g id="bloom" aria-hidden="true">
-    <circle r="51" fill="#f6f3eb"/>
-    <g id="petals" transform="translate(0 -10)" stroke="#ac5916" fill="none" stroke-width="1.4"></g>
-    <circle cy="-10" r="3.6" fill="#bd631c"/>
-    <text id="inscription" y="29" text-anchor="middle" lang="ko">왔구나.</text>
-   </g>
-  </svg>
- </figure>
- <section>
-  <div class="label">01 &nbsp; / &nbsp; Simulated tide</div>
-  <h1>A short hour</h1>
-  <p class="lead">One hand turns clockwise every 59 seconds. A second turns the other way every 61. The tide follows the height of the red tip.</p>
-  <div class="row ledger">
-   <div><div class="label">Elapsed</div><div class="reading" id="elapsed">00:00.0</div></div>
-   <div><div class="label">Height</div><div class="reading" id="level">+1.000</div></div>
-  </div>
-  <div class="tools">
-   <div class="pair">
-    <button id="play" type="button">Pause</button>
-    <button id="back" aria-label="Back one second">−1 s</button>
-    <button id="forward" aria-label="Forward one second">+1 s</button>
-   </div>
-   <button id="now" aria-pressed="true" title="Follow the system clock">Live</button>
-  </div>
-  <div class="rail">
-   <svg id="chart" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 9H1000M0 90H1000M0 171H1000M250 9V171M500 9V171M750 9V171" fill="none" stroke="#b6c4bd" stroke-width="1.15"/>
-    <path id="wash" fill="#8cb8b7" opacity=".17"/>
-    <path id="wave" fill="none" stroke="#295a62" stroke-linejoin="round" stroke-width="1.4" vector-effect="non-scaling-stroke"/>
-    <path id="cursor" d="M0 0V180" stroke="#b43b18" stroke-width="1.7" vector-effect="non-scaling-stroke"/>
-   </svg>
-   <input id="seek" aria-label="Seconds into the tide. Use arrow keys to step by one second." type="range" min="0" max="3599" step="1" value="0">
-  </div>
-  <div class="row axis"><button id="begin" title="Start of cycle">00:00</button><span>15:00</span><span>30:00</span><span>45:00</span><button id="end" title="End of cycle">59:59</button></div>
-  <div class="caption"><label><input id="show" type="checkbox" checked>Show hands</label><span>·</span><span>Drag the trace to scrub</span></div>
- </section>
-</main>
-<footer><span>59 × 61 = 3,599 s</span><a href="https://github.com/bear-frog/orbis/blob/gh-pages/index.html">View source</a></footer>
-<noscript>The live dial needs JavaScript. <a href="https://github.com/bear-frog/orbis/blob/master/.github/3599.md">See the calculation and static drawing.</a></noscript>
-</div>
+    <path id="arc"/>
+    <g id="quarter"></g>
+  </defs>
+  <path id="marks" stroke="#888e8a" fill="none" stroke-width=".85"/>
+  <g clip-path="url(#rim)">
+    <rect id="water" x="-224" y="0" width="448" height="448" fill="#839da0" opacity=".16"/>
+  </g>
+  <g fill="none" stroke="#20292a" stroke-opacity=".76" stroke-width=".95">
+    <use href="#quarter"/>
+    <use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/>
+    <use href="#quarter" transform="rotate(270)"/>
+  </g>
+  <path id="horizon" d="M-236 0H236" stroke="#536869" stroke-dasharray="3 4" stroke-width=".9"/>
+  <g fill="none" stroke-linecap="round" stroke-width="1.9">
+    <path id="first" stroke="#191d1d"/>
+    <path id="second" stroke="#b43b18"/>
+  </g>
+  <g fill="#191d1d" stroke="#fafaf8" stroke-width="2">
+    <circle r="4"/>
+    <circle id="joint" r="4.5"/>
+    <circle id="tip" r="5.5" fill="#b43b18"/>
+  </g>
+  <g id="flower" opacity="0">
+    <circle r="30" fill="#fafaf8"/>
+    <g id="petals" stroke="#a55318" fill="none" stroke-width="1.3"></g>
+    <circle r="3" fill="#b43b18"/>
+  </g>
+</svg>
 <script>
 'use strict';
-const $ = id => document.getElementById(id);
-const period = 59 * 61, tau = 2 * Math.PI, radius = 224;
-const modulo = t => ((t % period) + period) % period;
-const point = (r, angle) => [r * Math.sin(angle), -r * Math.cos(angle)];
-function tip(t, r = 1) {
-  const [x, y] = point(.618 * r, tau * (t % 59) / 59);
-  const [u, v] = point(.382 * r, -tau * (t % 61) / 61);
-  return [x + u, y + v, x, y];
+const el = id => document.getElementById(id);
+const tau = 2 * Math.PI;
+const period = 59 * 61;
+const radius = 224;
+const polar = (r, a) => [r * Math.sin(a), -r * Math.cos(a)];
+const xy = (x,y) => x.toFixed(3) + ' ' + y.toFixed(3);
+
+function position(t) {
+  const [a,b] = polar(radius * .618, tau * (t % 59) / 59);
+  const [c,d] = polar(radius * .382, -tau * (t % 61) / 61);
+  return [a+c,b+d,a,b];
 }
-const xy = p => p.slice(0, 2).map(n => n.toFixed(3)).join(' ');
-const line = (n, f) => Array.from({length:n + 1}, (_, i) =>
-  (i ? 'L' : 'M') + xy(f(i/n))).join('');
-const set = (id, key, value) => $(id).setAttribute(key, value);
-function mark(parent, tag, attributes) {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key, value] of Object.entries(attributes)) s.setAttribute(key, value);
-  $(parent).appendChild(s);
+function add(id, tag, attributes) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [k,v] of Object.entries(attributes)) node.setAttribute(k,v);
+  el(id).appendChild(node);
 }
 
-// Rotate one interval between conjunctions to engrave the whole plate.
-set('arc','d',line(95, u => tip(u * period / 120, radius)));
-for (let i = 0; i < 30; ++i)
-  mark('quadrant','use',{href:'#arc',transform:'rotate(' + (3*i) + ')'});
-set('ticks','d',Array.from({length:120}, (_, i) => {
-  const a = tau * i / 120, len = i%15 === 0 ? 13 : i%5 === 0 ? 8 : 4;
-  return 'M' + xy(point(232,a)) + 'L' + xy(point(232 + len,a));
-}).join(''));
-for (let i = 0; i < 8; ++i)
-  mark('petals','ellipse',{cy:-12,rx:4.7,ry:9,transform:'rotate(' + 45*i + ')'});
-const sea = line(3599, u => [u*1000,90 + 81*tip(u*period)[1]]);
-set('wave','d',sea);
-set('wash','d',sea + 'L1000 171H0Z');
+let arc = '', marks = '';
+for (let i=0; i<=96; i++)
+  arc += (i ? 'L' : 'M') + xy(...position(period * i / (120 * 96)));
+el('arc').setAttribute('d',arc);
+for (let i=0; i<30; i++)
+  add('quarter','use',{href:'#arc', transform:'rotate(' + 3*i + ')'});
+for (let i=0; i<120; i++) {
+  const angle = tau * i/120;
+  const length = i%30 === 0 ? 12 : i%5 === 0 ? 7 : 3;
+  marks += 'M' + xy(...polar(233,angle)) + 'L' + xy(...polar(233+length,angle));
+}
+el('marks').setAttribute('d',marks);
+for (let i=0; i<8; i++)
+  add('petals','ellipse',{cy:-12,rx:4.7,ry:9,transform:'rotate(' + 45*i + ')'});
 
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let mode = reduced ? 'hold' : 'live';
-let display = modulo(Date.now()/1000), start = 0, initial = 0;
-let frame = 0, last = -Infinity;
-const pad = n => String(n).padStart(2, '0');
 function draw(t) {
-  const [x,y,a,b] = tip(t,radius), height = -y/radius;
-  set('arm1','d','M0 0L' + xy([a,b]));
-  set('arm2','d','M' + xy([a,b]) + 'L' + xy([x,y]));
-  set('joint','cx',a); set('joint','cy',b);
-  set('nib','cx',x); set('nib','cy',y);
-  set('pool','y',y);
-  set('water','transform','translate(0 ' + y + ')');
-  set('cursor','transform','translate(' + (t * 1000/period) + ' 0)');
-  const tenths = Math.floor(t*10);
-  const time = pad(Math.floor(tenths/600)) + ':' + pad(Math.floor(tenths/10)%60) + '.' + (tenths%10);
-  $('elapsed').textContent = time;
-  $('level').textContent = (height < -.0005 ? '−' : '+') + Math.abs(height).toFixed(3);
-  $('seek').value = Math.floor(t);
-  set('seek','aria-valuetext',time);
-  const home = t === 0 || t === period;
-  $('dial').classList.toggle('found', home);
-  set('bloom','aria-hidden', String(!home));
+  const [x,y,a,b] = position(t);
+  el('first').setAttribute('d','M0 0L' + xy(a,b));
+  el('second').setAttribute('d','M' + xy(a,b) + 'L' + xy(x,y));
+  el('joint').setAttribute('transform','translate(' + xy(a,b) + ')');
+  el('tip').setAttribute('transform','translate(' + xy(x,y) + ')');
+  el('water').setAttribute('y',y);
+  el('horizon').setAttribute('transform','translate(0 ' + y + ')');
+  const distance = Math.min(t,period-t);
+  el('flower').setAttribute('opacity',Math.max(0,1-distance/5));
 }
-function tick(ms) {
-  if (document.hidden || mode === 'hold') return;
-  if (ms - last >= 32) {
-    last = ms;
-    display = modulo(mode === 'live' ? Date.now()/1000 : initial + (ms-start)/1000);
-    draw(display);
-  }
-  frame = requestAnimationFrame(tick);
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let timer;
+function refresh() {
+  clearTimeout(timer);
+  if (document.hidden) return;
+  draw((Date.now()/1000) % period);
+  if (!reduced.matches) timer = setTimeout(refresh,50);
 }
-function selectMode(next, t = display) {
-  cancelAnimationFrame(frame);
-  mode = next;
-  display = initial = t;
-  start = performance.now();
-  last = -Infinity;
-  $('play').textContent = mode === 'hold' ? 'Play' : 'Pause';
-  set('now','aria-pressed',String(mode === 'live'));
-  if (mode === 'hold') draw(display);
-  else tick(start);
-}
-$('play').onclick = () => selectMode(mode === 'hold' ? 'play' : 'hold');
-$('now').onclick = () => selectMode('live');
-$('back').onclick = () => selectMode('hold',modulo(Math.floor(display)-1));
-$('forward').onclick = () => selectMode('hold',Math.floor(display) === period-1 ? period : modulo(Math.floor(display)+1));
-$('begin').onclick = () => selectMode('hold',0);
-$('end').onclick = () => selectMode('hold',period);
-$('show').onchange = e => $('hands').toggleAttribute('hidden',!e.target.checked);
-$('seek').oninput = e => selectMode('hold',Number(e.target.value));
-$('seek').onpointerdown = () => selectMode('hold',Math.floor(display));
-$('seek').onkeydown = e => {
-  if (mode !== 'hold' && ['ArrowRight','ArrowLeft','Home','End','ArrowUp','ArrowDown'].includes(e.key))
-    selectMode('hold',Math.floor(display));
-};
-document.addEventListener('visibilitychange', () => {
-  cancelAnimationFrame(frame);
-  if (!document.hidden && mode !== 'hold') {
-    last = -Infinity;
-    tick(performance.now());
-  }
-});
-selectMode(mode);
+document.addEventListener('visibilitychange',refresh);
+reduced.addEventListener('change',refresh);
+refresh();
 </script>
 </body>
 </html>
